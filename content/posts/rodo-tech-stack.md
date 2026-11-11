@@ -322,13 +322,13 @@ func Connect() (*sql.DB, error) {
 ## Docker
 
 `docker-compose.yml` 
-```yml
+```yaml
 services:
   app:
     build: .
     restart: always
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     env_file:
       - .env
     depends_on:
@@ -337,7 +337,7 @@ services:
   db:
     image: mysql:8.0
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     env_file:
       - .env
     volumes:
@@ -346,9 +346,9 @@ services:
 volumes:
   db-data:
 ```
-自分のPCのローカル環境にすでに別のMySQLがインストールされていて3306ポートを使っているので、競合して起動エラーになってしまいます。そのため、ホスト側は `3307` にズラし、コンテナ側の `3306` に繋ぐように設定しています。
+ローカル開発用に、ホスト側のMySQLとポートが競合しないようホスト側を `3307`、コンテナ側を `3306` にしています。ホストIPを `127.0.0.1` に指定し、公開ネットワークから接続できないようにしています。
 
-`env_file: - .env`は、 `mysql.go`で環境変数`os.Getenv`で取得した情報を、`.env` という外部ファイルから読み込みます。コードの中に直接パスワードを書かなくて済むため、セキュリティ上重要な設定になります。
+`env_file: - .env` は、`mysql.go` が `os.Getenv` で読む値を外部ファイルから渡す設定です。実際の `.env` はリポジトリや記事に含めず、公開する場合は値を伏せたサンプルだけを使います。
 
 `dockerfile` は以下のようになります。
 ```
@@ -378,113 +378,126 @@ CMD ["./todo-api"]
 補足: `template/.html` は`//go:embed templates/`を使えば`go` ファイルと読み込まれ `COPY --from=builder /app/templates ./templates` は不要になります。(今後、修正予定。)
 ## Kubernetes
 `todo-api.yaml` 
-```pod
+```yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: todo-api-deployment
+  name: todo-api-deployment
 spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: todo-api
-  template:
-    metadata:
-      labels:
-        app: todo-api
-    spec:
-      containers:
-      - name: todo-api
-        image: ennyou/todo-api:v3
-        ports:
-        - containerPort: 8080
-        env:
-        - name: DB_HOST
-          value: "db"
-        - name: DB_PORT
-          value: "3306"
-        - name: DB_USER
-          value: "root"
-        - name: DB_PASSWORD
-          value: "secret_password"
-        - name: DB_NAME
-          value: "todo_app"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: todo-api
+  template:
+    metadata:
+      labels:
+        app: todo-api
+    spec:
+      containers:
+        - name: todo-api
+          image: ennyou/todo-api:v3
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_HOST
+              value: "db"
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_USER
+              value: "todo_api"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: todo-db-credentials
+                  key: app-password
+            - name: DB_NAME
+              value: "todo_app"
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: todo-api-service
+  name: todo-api-service
 spec:
-  type: ClusterIP
-  selector:
-    app: todo-api
-  ports:
-    - protocol: TCP
-      port: 8080
-      targetPort: 8080
+  type: ClusterIP
+  selector:
+    app: todo-api
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
 ```
-コンテナ起動設定のDeploymentと通信を受け取るServiceを定義しています。`Deployment`では、次の`mysql.pod`に接続します。`Service`でClusterIP という設定により、セキュリティ上クラスタ内部からしかアクセスできない状態にしています。
+コンテナ起動設定のDeploymentと通信を受け取るServiceを定義しています。`Deployment`は `db` Service 経由でMySQLに接続します。`ClusterIP` はクラスタ内向けのServiceです。この例では外部からのアクセス経路をCloudflare Tunnelとして説明していますが、ClusterIPだけでアプリケーション全体のアクセス制御が完了するわけではありません。
 
 `mysql.pod`
-```pod
+```yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: mysql-pvc
+  name: mysql-pvc
 spec:
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mysql-deployment
+  name: mysql-deployment
 spec:
-  selector:
-    matchLabels:
-      app: mysql
-  strategy:
-    type: Recreate
-  template:
-    metadata:
-      labels:
-        app: mysql
-    spec:
-      containers:
-      - image: mysql:8.0
-        name: mysql
-        env:
-        - name: MYSQL_ROOT_PASSWORD
-          value: "secret_password"
-        - name: MYSQL_DATABASE
-          value: "todo_app"
-        ports:
-        - containerPort: 3306
-        volumeMounts:
-        - name: mysql-storage
-          mountPath: /var/lib/mysql
-      volumes:
-      - name: mysql-storage
-        persistentVolumeClaim:
-          claimName: mysql-pvc
+  selector:
+    matchLabels:
+      app: mysql
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - image: mysql:8.0
+          name: mysql
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: todo-db-credentials
+                  key: root-password
+            - name: MYSQL_DATABASE
+              value: "todo_app"
+            - name: MYSQL_USER
+              value: "todo_api"
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: todo-db-credentials
+                  key: app-password
+          ports:
+            - containerPort: 3306
+          volumeMounts:
+            - name: mysql-storage
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: mysql-storage
+          persistentVolumeClaim:
+            claimName: mysql-pvc
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: db
+  name: db
 spec:
-  ports:
-  - port: 3306
-  selector:
-    app: mysql
+  ports:
+    - port: 3306
+  selector:
+    app: mysql
 ```
-`service`で`todo-api.yaml`と接続をします。`Deployment`で環境変数`MYSQL_DATABASE`で、初回起動時に自動的にデータベースを作成してくれます。`PersistentVolumeClaim`はMySQLのデータ保存先（/var/lib/mysql）にマウントさせることで、コンテナが作り直されても過去のデータがしっかりと引き継がれます。
+`db` Serviceを通してAPI Deploymentから接続します。MySQL公式イメージは初回起動時に `MYSQL_DATABASE` と `MYSQL_USER` を使ってDBとアプリ用ユーザーを作成します。`PersistentVolumeClaim` はデータを永続化します。参照しているKubernetes Secretは別途安全な方法で作成・管理し、その値を記事やGitに含めないでください。SecretのBase64表現も暗号化ではありません。
 
 `cloudflare.pod` 
-```pod
+```yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -500,17 +513,22 @@ spec:
         app: cloudflare-tunnel
     spec:
       containers:
-      - name: cloudflared
-        image: cloudflare/cloudflared:latest
-        args:
-        - tunnel
-        - --no-autoupdate
-        - run
-        - --token
+        - name: cloudflared
+          image: cloudflare/cloudflared:latest
+          args:
+            - tunnel
+            - --no-autoupdate
+            - run
+            - --token
+            - $(TUNNEL_TOKEN)
+          env:
+            - name: TUNNEL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cloudflare-tunnel-credentials
+                  key: token
 ```
-今回は Cloudflare Tunnel（Zero Trust） を採用しています。cloudflared コンテナが、Kubernetesの内側から外側（Cloudflare側）に向かって安全なトンネルを掘ります。サーバー側に外部からの通信を受け入れるトンネルを開ける必要がないため、悪意のある直接攻撃（DDoSやポートスキャン）を物理的に防ぐことができます。
-
-(※実際に稼働させる際は、--token の後に、Cloudflareダッシュボードで発行した認証トークンを設定します。)
+今回は Cloudflare Tunnel（Zero Trust）を採用しています。cloudflared がクラスタ内からCloudflareへ接続するため、オリジンサーバーで受信ポートをインターネットに直接公開せずに運用できます。ただし、公開ホスト名への攻撃をすべて防ぐものではありません。実際のトークンはKubernetes Secretなどで管理し、マニフェストやブログには書きません。イメージは再現性のため、運用時に固定バージョンやdigestを指定します。
 
 # おわりに
 今回は、rodoの技術スタックについてまとめてみました。KubernetesやCloudflareなど、これまであまり触れたことのなかった技術にも挑戦することができ、インフラからアプリケーション層まで非常に有意義な勉強になりました。今後はこの知見を活かし、さらなる機能追加や別のアプリケーション開発にも取り組んでいきたいです。
