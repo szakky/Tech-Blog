@@ -1,7 +1,7 @@
 ---
 title: "Kubernetes入門してみた 導入とDocker編"
 date: 2026-12-15
-draft: true
+draft: false
 ---
 
 # 目次
