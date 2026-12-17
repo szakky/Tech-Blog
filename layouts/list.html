@@ -1,0 +1,31 @@
+{{- /* トップ・タグ別・セクションの記事一覧。年ごとに「日付・タイトル・タグ」を1行で並べる */ -}}
+{{- define "main" }}
+{{- $pages := .RegularPages }}
+{{- if .IsHome }}
+{{- $pages = where site.RegularPages "Type" "in" site.Params.mainSections }}
+{{- else }}
+<header class="page-header">
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}
+  <div class="post-description">{{ . | markdownify }}</div>
+  {{- end }}
+</header>
+{{- end }}
+
+{{- range $pages.GroupByDate "2006" }}
+<section class="year">
+  <h2>{{ .Key }}</h2>
+  <ul class="year-posts">
+    {{- range .Pages }}
+    <li>
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01/02" }}</time>
+      <a class="year-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+      {{- partial "post_tags.html" . }}
+    </li>
+    {{- end }}
+  </ul>
+</section>
+{{- else }}
+<p class="no-posts">まだ記事はありません。</p>
+{{- end }}
+{{- end }}

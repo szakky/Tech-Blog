@@ -1,0 +1,4 @@
+{{- /* テーマの post_meta.html を上書き。日付・読了時間・タグをタイトル下に並べる */ -}}
+{{- if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (site.Params.DateFormat | default "2006/01/02") }}</time>{{ end }}
+{{- if .Param "ShowReadingTime" }}<span>約{{ .ReadingTime }}分</span>{{ end }}
+{{- partial "post_tags.html" . -}}

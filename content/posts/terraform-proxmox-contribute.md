@@ -2,6 +2,7 @@
 title: "初めてOSSのcontributorになった"
 date: 2026-11-23
 draft: false
+tags: ["OSS", "Proxmox"]
 ---
 
 ## はじめに

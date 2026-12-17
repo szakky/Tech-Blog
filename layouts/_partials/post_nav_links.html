@@ -1,0 +1,18 @@
+{{- /* テーマの post_nav_links.html を上書き。左に古い記事、右に新しい記事を出す */ -}}
+{{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
+{{- if and (gt (len $pages) 1) (in $pages .) }}
+<nav class="paginav" aria-label="前後の記事">
+  {{- with $pages.Prev . }}
+  <a class="prev" href="{{ .RelPermalink }}">
+    <span class="title">← 前の記事</span>
+    <span>{{ .Title }}</span>
+  </a>
+  {{- end }}
+  {{- with $pages.Next . }}
+  <a class="next" href="{{ .RelPermalink }}">
+    <span class="title">次の記事 →</span>
+    <span>{{ .Title }}</span>
+  </a>
+  {{- end }}
+</nav>
+{{- end }}

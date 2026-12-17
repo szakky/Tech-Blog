@@ -1,0 +1,290 @@
+/* 配色とサイズ */
+:root[data-theme="dark"] {
+    --nav-width: 780px;
+    --main-width: 780px;
+    --radius: 0px;
+    --accent: #62cdbb;
+    --on-accent: #10211e;
+    --theme: #15191c;
+    --entry: #15191c;
+    --primary: #e6eae8;
+    --content: #e6eae8;
+    --secondary: #98a39f;
+    --tertiary: #2c3438;
+    --border: #2c3438;
+    --code-bg: #1d2327;
+    --code-block-bg: #1d2327;
+    --mono: "JetBrains Mono", "Noto Sans JP", monospace;
+}
+
+body {
+    font-family: "Noto Sans JP", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ヘッダー */
+.logo,
+.menu,
+.footer {
+    font-family: var(--mono);
+}
+
+.logo a {
+    padding: 6px 12px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.menu a {
+    font-size: 15px;
+    color: var(--accent);
+}
+
+/* 記事一覧 */
+.year + .year {
+    margin-top: 40px;
+}
+
+.year h2 {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    font-family: var(--mono);
+    font-size: 22px;
+    line-height: 1.3;
+}
+
+.year-posts {
+    padding: 0;
+    list-style: none;
+}
+
+.year-posts li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 18px;
+    padding: 8px;
+}
+
+.year-posts li:hover {
+    background: var(--code-bg);
+}
+
+.year-posts time {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--secondary);
+}
+
+.year-title {
+    flex: 1 1 260px;
+    min-width: 0;
+    font-weight: 500;
+}
+
+.year-title:hover,
+.hash-tags a:hover,
+.terms-tags a:hover,
+.menu a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3rem;
+}
+
+.hash-tags {
+    font-family: var(--mono);
+    font-size: 13px;
+}
+
+.hash-tags a,
+.terms-tags a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+/* スマホではタグをタイトルの下に揃える */
+@media (max-width: 600px) {
+    .year-posts .hash-tags {
+        flex-basis: 100%;
+        padding-left: 63px;
+    }
+}
+
+.no-posts {
+    color: var(--secondary);
+}
+
+.page-header h1 {
+    font-size: 28px;
+    line-height: 1.4;
+}
+
+.terms-tags a {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+}
+
+/* 見出し前の ## */
+.year h2::before,
+.md-content h2::before,
+.md-content h3::before,
+.md-content h4::before,
+.md-content h5::before {
+    font-family: var(--mono);
+    font-weight: 400;
+    color: var(--secondary);
+    content: "## " / "";
+}
+
+.md-content h3::before {
+    content: "### " / "";
+}
+
+.md-content h4::before {
+    content: "#### " / "";
+}
+
+.md-content h5::before {
+    content: "##### " / "";
+}
+
+/* 記事ページ */
+.post-title {
+    font-size: 32px;
+    line-height: 1.4;
+}
+
+.post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin-top: 10px;
+    font-family: var(--mono);
+}
+
+.post-meta .hash-tags {
+    font-size: 14px;
+}
+
+/* タグはタイトル下に出すので、記事末尾では隠す */
+.post-footer .post-tags {
+    display: none;
+}
+
+.md-content {
+    line-height: 1.85;
+}
+
+.md-content h2 {
+    margin: 44px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    font-size: 22px;
+    line-height: 1.45;
+}
+
+.md-content h3 {
+    margin: 32px 0 12px;
+    font-size: 19px;
+    line-height: 1.45;
+}
+
+.md-content h4,
+.md-content h5 {
+    margin: 28px 0 12px;
+    font-size: 17px;
+    line-height: 1.45;
+}
+
+.md-content a:not(.anchor) {
+    color: var(--accent);
+}
+
+.md-content blockquote {
+    border-inline-start: 2px solid var(--secondary);
+    color: var(--secondary);
+}
+
+.toc a {
+    color: var(--accent);
+}
+
+.paginav span:not(.title) {
+    color: var(--accent);
+}
+
+/* コード */
+.md-content code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+}
+
+.md-content :not(pre) > code {
+    color: var(--accent);
+}
+
+.md-content .highlight:not(table),
+.md-content > pre {
+    margin-bottom: var(--content-gap);
+    border: 1px solid var(--border);
+}
+
+.md-content pre code {
+    font-size: 14px;
+    line-height: 1.65;
+    word-break: normal;
+}
+
+.md-content .highlight pre.chroma code {
+    padding: 12px 4px;
+}
+
+.md-content .highlight:has(code[data-lang]) {
+    padding-top: 36px;
+}
+
+.md-content .highlight:has(code[data-lang])::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 36px;
+    border-bottom: 1px solid var(--border);
+    content: "";
+}
+
+.md-content code[data-lang]::before {
+    position: absolute;
+    top: -36px;
+    left: 14px;
+    font-size: 13px;
+    line-height: 36px;
+    text-transform: lowercase;
+    color: var(--secondary);
+    content: attr(data-lang) / "";
+}
+
+.copy-code {
+    display: block;
+    top: 0;
+    right: 0;
+    padding: 0 14px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 35px;
+    color: var(--accent);
+    background: transparent;
+}
+
+/* コメントの文字色を読みやすい明るさにする */
+.chroma :is(.c, .c1, .cm, .cs, .ch) {
+    color: var(--secondary);
+}

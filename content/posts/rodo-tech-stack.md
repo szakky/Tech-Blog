@@ -2,31 +2,18 @@
 title : "rodoの技術的な話"
 date : 2026-05-06
 draft : false
+tags: ["個人開発", "Go"]
 ---
 
-# 目次
-- [はじめに](#はじめに)
-- [使用した技術スタック一覧](#使用した技術スタック一覧)
-- [アプリケーション](#アプリケーション)
-    - [ディレクトリ構成](#ディレクトリ構成)
-    - [golang](#golang)
-        - [1.ルーティング(main.go)](#1-ルーティングmaingo)
-        - [2.アプリケーション機能(handler.go)](#2-アプリケーション機能-handlergo)
-        - [3.データベース(mysql.go)](#3データベースmysqlgo)
-- [サービス基盤](#サービス基盤)
-    - [Docker](#docker)
-    - [kubernetes](#kubernetes)
-- [おわりに](#おわりに)
+## はじめに
 
-# はじめに
-
-前回の[ルーム型To-Doアプリを作ってみた](https://szakky.github.io/blog/posts/rodo-blog)の技術スタックについてまとめていきます。
+前回の[ルーム型To-Doアプリを作ってみた]({{< ref "rodo-blog.md" >}})の技術スタックについてまとめていきます。
   
 以下はRodoのgithubリポジトリになります。
 
 [https://github.com/szakky/rodo](https://github.com/szakky/rodo)
 
-# 使用した技術スタック一覧
+## 使用した技術スタック一覧
 
 使用言語: Go, HTML
 
@@ -34,12 +21,12 @@ DB: MySQL
 
 インフラ: docker ,kubernetes ,cloudflare
 
-![フローチャート](/blog/images/rodo-flow.png)
+![フローチャート](/images/rodo-flow.png)
 
 
-# アプリケーション
-## ディレクトリ構成
-```
+## アプリケーション
+### ディレクトリ構成
+```text
 ├── db/
 │   └── mysql.go
 ├── templates/
@@ -50,8 +37,8 @@ DB: MySQL
 ├── handler.go
 └── main.go
 ```
-## golang
-### 1. ルーティング(main.go)
+### golang
+#### 1. ルーティング(main.go)
 
 ここでは、アプリケーション機能をどのようにしてルーティングしているか説明していきます。
 ```Go
@@ -93,7 +80,7 @@ func main() {
 }
 ```
 `todo-api/db` パッケージは次の`mysql.go` をインポートしています。グローバル変数`conn` は、`*sql.DB` dbの接続情報が入っています。`todo-api/db` パッケージを使って、データベースと接続し、結果として接続情報（`conn`）と、エラー（`err`）を受け取ります。`db.Connect()` が成功しても、ネットワークの問題で通信ができないこともあるので、`conn.Ping()` で通信ができるかチェックします。`http.HandleFunc()`は、URLのパスに対して、どの関数を実行させるか設定しています。これで`handler.go` のアプリケーション機能を呼び出しています。そして、`http.ListenAndServe()` でポート番号`8080` 番のサーバーを起動させ、アクセスを待つ状態にします。
-### 2. アプリケーション機能 (handler.go)
+#### 2. アプリケーション機能 (handler.go)
 
 `handler.go` ではタスクの追加やタグ、メモのような機能をまとめています。
 
@@ -271,7 +258,7 @@ func deleteAll(w http.ResponseWriter, r *http.Request) {
 ```
 `deleteAll()` 関数では、`room_id` だけ取得し、指定のroom_idのすべてのタスクを削除します。
 
-### 3.データベース(mysql.go)
+#### 3.データベース(mysql.go)
 ```Go
 func Connect() (*sql.DB, error) {
 	dbUser := os.Getenv("DB_USER")
@@ -316,10 +303,10 @@ func Connect() (*sql.DB, error) {
 ユーザー名やパスワードなどの情報をコードにベタ書きせず、`os.Getenv` で環境変数から読み込んでいます。テーブルの部分では、アプリケーションを初めて起動したときに自動でテーブル作成しています。`db.Exec(todoTableSQL)` で実際にデータベースに送信して実行します。最後に、`db` 情報と、エラーなしを`main` 関数に返します。
 
 ここまでが主な実装になります。ここからは、サービス基盤を使いデプロイしているか説明していきます。
-# サービス基盤
+## サービス基盤
 
 サービス基盤では、Dockerとkubernetes、Cloudflareを使用しました。
-## Docker
+### Docker
 
 `docker-compose.yml` 
 ```yaml
@@ -351,7 +338,7 @@ volumes:
 `env_file: - .env` は、`mysql.go` が `os.Getenv` で読む値を外部ファイルから渡す設定です。実際の `.env` はリポジトリや記事に含めず、公開する場合は値を伏せたサンプルだけを使います。
 
 `dockerfile` は以下のようになります。
-```
+```dockerfile
 FROM golang:1.24.4-alpine AS builder
 
 WORKDIR /app
@@ -376,7 +363,7 @@ CMD ["./todo-api"]
 ```
 
 補足: `template/.html` は`//go:embed templates/`を使えば`go` ファイルと読み込まれ `COPY --from=builder /app/templates ./templates` は不要になります。(今後、修正予定。)
-## Kubernetes
+### Kubernetes
 `todo-api.yaml` 
 ```yaml
 apiVersion: apps/v1
@@ -530,5 +517,5 @@ spec:
 ```
 今回は Cloudflare Tunnel（Zero Trust）を採用しています。cloudflared がクラスタ内からCloudflareへ接続するため、オリジンサーバーで受信ポートをインターネットに直接公開せずに運用できます。ただし、公開ホスト名への攻撃をすべて防ぐものではありません。実際のトークンはKubernetes Secretなどで管理し、マニフェストやブログには書きません。イメージは再現性のため、運用時に固定バージョンやdigestを指定します。
 
-# おわりに
+## おわりに
 今回は、rodoの技術スタックについてまとめてみました。KubernetesやCloudflareなど、これまであまり触れたことのなかった技術にも挑戦することができ、インフラからアプリケーション層まで非常に有意義な勉強になりました。今後はこの知見を活かし、さらなる機能追加や別のアプリケーション開発にも取り組んでいきたいです。

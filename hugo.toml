@@ -1,19 +1,48 @@
-baseURL = "https://szakky.github.io/blog/"
+baseURL = "https://blog.szakky.com"
 title = "szakky's Blog"
 theme = "PaperMod"
 
 languageCode = "ja-jp"
-
-[params.homeInfoParams]
-Title = "Welcome!"
-Content = """
-This blog documents my hands-on experience logs
-"""
+defaultContentLanguage = "ja"
+hasCJKLanguage = true
 
 [params]
-  defaultTheme = "auto"
+  mainSections = ["posts"]
+  defaultTheme = "dark"
+  disableThemeToggle = true
+  DateFormat = "2006/01/02"
   ShowReadingTime = true
-  ShowShareButtons = true
+  ShowPostNavLinks = true
+  ShowCodeCopyButtons = true
+  ShowToc = true
+  TocOpen = true
+
+  [params.assets]
+    theme_color = "#15191c"
+    msapplication_TileColor = "#15191c"
+
+[[menus.main]]
+  name = "_misc"
+  url = "tags/misc/"
+  weight = 10
+
+[[menus.main]]
+  name = "about"
+  url = "about/"
+  weight = 20
+
+[[menus.main]]
+  name = "rss"
+  url = "index.xml"
+  weight = 30
+
+[[menus.main]]
+  name = "tags"
+  url = "tags/"
+  weight = 40
+
+[markup.highlight]
+  noClasses = false
 
 [caches]
   [caches.images]
