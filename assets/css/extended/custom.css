@@ -142,20 +142,22 @@ summary:focus-visible {
 .md-content h5::before {
     font-family: var(--mono);
     font-weight: 400;
+    font-variant-ligatures: none; /* JetBrains Monoの合字で # がつながるのを防ぐ */
+    margin-inline-end: 0.4em;
     color: var(--secondary);
-    content: "## " / "";
+    content: "##" / "";
 }
 
 .md-content h3::before {
-    content: "### " / "";
+    content: "###" / "";
 }
 
 .md-content h4::before {
-    content: "#### " / "";
+    content: "####" / "";
 }
 
 .md-content h5::before {
-    content: "##### " / "";
+    content: "#####" / "";
 }
 
 /* 記事ページ */
@@ -226,6 +228,7 @@ summary:focus-visible {
 /* コード */
 .md-content code {
     font-family: var(--mono);
+    font-variant-ligatures: none; /* -- や != などがつながるのを防ぐ */
     font-size: 0.9em;
 }
 
