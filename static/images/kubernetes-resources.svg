@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 616" width="840" height="616" role="img" aria-labelledby="title desc" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic',Meiryo,sans-serif">
+<title id="title">Deployment、ReplicaSet、Pod、Serviceの関係図</title>
+<desc id="desc">DeploymentがReplicaSetを作成し、ReplicaSetが3つのPodを維持する。クラスタ外の利用者からの通信はServiceが受け取り、component: nginxのラベルが付いたPodへ振り分ける。</desc>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker></defs>
+<rect x="0" y="0" width="840" height="616" rx="12" fill="#fff" stroke="none" stroke-width="0" />
+<rect x="170" y="16" width="654" height="584" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="190" y="42" font-size="15" text-anchor="start" fill="#1f2937" font-weight="700">Namespace: default</text>
+<path d="M12 40H48" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#b)"/>
+<text x="56" y="45" font-size="13" text-anchor="start" fill="#1f2937">管理の流れ</text>
+<path d="M12 66H48" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#o)"/>
+<text x="56" y="71" font-size="13" text-anchor="start" fill="#1f2937">通信の流れ</text>
+<rect x="357" y="60" width="280" height="66" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" />
+<text x="497" y="88" font-size="16" text-anchor="middle" fill="#1f2937" font-weight="700">Deployment</text>
+<text x="497" y="111" font-size="13" text-anchor="middle" fill="#1f2937">更新やロールバックを管理</text>
+<path d="M497 126V170" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#b)"/>
+<text x="507" y="153" font-size="13" text-anchor="start" fill="#2563eb">作成・管理</text>
+<rect x="357" y="172" width="280" height="66" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+<text x="497" y="200" font-size="16" text-anchor="middle" fill="#1f2937" font-weight="700">ReplicaSet</text>
+<text x="497" y="223" font-size="13" text-anchor="middle" fill="#1f2937">Podを3つに保つ（replicas: 3）</text>
+<path d="M497 238V268H287V294" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#b)"/>
+<rect x="197" y="296" width="180" height="150" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5" />
+<text x="287" y="321" font-size="16" text-anchor="middle" fill="#1f2937" font-weight="700">Pod</text>
+<rect x="213" y="333" width="148" height="44" rx="6" fill="#fff" stroke="#15803d" stroke-width="1.5" />
+<text x="287" y="360" font-size="13" text-anchor="middle" fill="#1f2937">コンテナ（nginx）</text>
+<text x="287" y="403" font-size="12" text-anchor="middle" fill="#475569">ラベル</text>
+<rect x="221" y="411" width="132" height="25" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="1.2" />
+<text x="287" y="428" font-size="13" text-anchor="middle" fill="#1f2937">component: nginx</text>
+<path d="M497 510V480H287V448" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#o)"/>
+<path d="M497 238V294" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#b)"/>
+<rect x="407" y="296" width="180" height="150" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5" />
+<text x="497" y="321" font-size="16" text-anchor="middle" fill="#1f2937" font-weight="700">Pod</text>
+<rect x="423" y="333" width="148" height="44" rx="6" fill="#fff" stroke="#15803d" stroke-width="1.5" />
+<text x="497" y="360" font-size="13" text-anchor="middle" fill="#1f2937">コンテナ（nginx）</text>
+<text x="497" y="403" font-size="12" text-anchor="middle" fill="#475569">ラベル</text>
+<rect x="431" y="411" width="132" height="25" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="1.2" />
+<text x="497" y="428" font-size="13" text-anchor="middle" fill="#1f2937">component: nginx</text>
+<path d="M497 510V448" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#o)"/>
+<path d="M497 238V268H707V294" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#b)"/>
+<rect x="617" y="296" width="180" height="150" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5" />
+<text x="707" y="321" font-size="16" text-anchor="middle" fill="#1f2937" font-weight="700">Pod</text>
+<rect x="633" y="333" width="148" height="44" rx="6" fill="#fff" stroke="#15803d" stroke-width="1.5" />
+<text x="707" y="360" font-size="13" text-anchor="middle" fill="#1f2937">コンテナ（nginx）</text>
+<text x="707" y="403" font-size="12" text-anchor="middle" fill="#475569">ラベル</text>
+<rect x="641" y="411" width="132" height="25" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="1.2" />
+<text x="707" y="428" font-size="13" text-anchor="middle" fill="#1f2937">component: nginx</text>
+<path d="M497 510V480H707V448" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#o)"/>
+<text x="507" y="258" font-size="13" text-anchor="start" fill="#2563eb">作成・維持</text>
+<text x="507" y="500" font-size="13" text-anchor="start" fill="#c2410c">振り分け</text>
+<rect x="357" y="510" width="280" height="66" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5" />
+<text x="497" y="538" font-size="16" text-anchor="middle" fill="#1f2937" font-weight="700">Service</text>
+<text x="497" y="561" font-size="13" text-anchor="middle" fill="#1f2937">ラベルが一致するPodへの窓口</text>
+<rect x="10" y="510" width="130" height="66" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5" />
+<text x="75" y="538" font-size="16" text-anchor="middle" fill="#1f2937" font-weight="700">利用者</text>
+<text x="75" y="561" font-size="13" text-anchor="middle" fill="#1f2937">ブラウザなど</text>
+<path d="M140 543H355" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#o)"/>
+<text x="264" y="534" font-size="13" text-anchor="middle" fill="#c2410c">ノードのIP:30080</text>
+<text x="264" y="563" font-size="13" text-anchor="middle" fill="#c2410c">（NodePort）</text>
+</svg>

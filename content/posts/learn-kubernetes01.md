@@ -143,19 +143,11 @@ CMD ["./main"]
 こうすることで、最終的なDockerイメージはalpine:latestをベースにした軽量なイメージになります。
 
 # 学習で使ったもの
-
 ## 技術書
 - つくって、壊して、直して学ぶKubernetes入門
 - Kubernetes完全ガイド
 
 ## 参考サイト
-- [Kubernetes公式ドキュメント](https://kubernetes.io/ja/docs/)
-- [Docker公式ドキュメント](https://docs.docker.com/)
 - [Dockerがわからない人へ。これ1本で0から学べる丁寧なDocker入門](https://qiita.com/Sicut_study/items/4f301d000ecee98e78c9)
-- [IIJ Bootcamp](https://iij.github.io/bootcamp/development/kubernetes/)
-- [サイボウズ新人研修資料](https://speakerdeck.com/cybozuinsideout/introduction-to-kubernetes)
 
-## 参考GitHubリポジトリ
-- [aoi1/bbf-kubernetes](https://github.com/aoi1/bbf-kubernetes) #つくって、壊して、直して学ぶKubernetes入門のサンプルコード
-- [MasayaAoyama/kubernetes-perfect-guide](https://github.com/MasayaAoyama/kubernetes-perfect-guide/) #Kubernetes完全ガイドのサンプルコード
 
