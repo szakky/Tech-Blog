@@ -5,7 +5,8 @@ ShowToc: false
 hiddenInRss: true
 ---
 
-Go、Proxmox、Kubernetes、Neovimを好んで使っています。
+Go、Proxmox、Kubernetes、Neovimを使っています。
 
 - GitHub: [szakky](https://github.com/szakky)
 - X: [@szakky_9](https://x.com/szakky_9)
+- Mastodon: [@szakky](https://mastodon.yashiro.org/@szakky)
