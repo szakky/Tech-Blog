@@ -1,2 +1,2 @@
 個人技術ブログURL
-https://szakky.github.io/Tech-Blog/
+https://szakky.github.io/blog/
